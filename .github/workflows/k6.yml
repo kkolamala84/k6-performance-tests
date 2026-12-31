@@ -1,0 +1,41 @@
+name: k6 Performance Tests
+# Manual only — never hammer a public API on a schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: Test category
+        type: choice
+        options: [smoke, load, spike, stress, soak, breakpoint]
+        default: smoke
+permissions:
+  contents: read
+jobs:
+  k6:
+    name: k6 ${{ inputs.category }}
+    runs-on: ubuntu-latest
+    env:
+      API_PASSWORD: ${{ secrets.API_PASSWORD }}
+      API_USERNAME: ${{ vars.API_USERNAME || 'emilys' }}
+      BASE_URL: ${{ vars.BASE_URL || 'https://dummyjson.com' }}
+      MAX_VUS: '20'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+      - name: Run ${{ inputs.category }} test
+        run: |
+          mkdir -p results
+          k6 run --summary-export=results/summary.json tests/${{ inputs.category }}.js
+      - name: Summary
+        if: always()
+        run: |
+          echo "### k6 ${{ inputs.category }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Target: $BASE_URL (MAX_VUS=$MAX_VUS)" >> "$GITHUB_STEP_SUMMARY"
+          test -f results/summary.json && cat results/summary.json >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-${{ inputs.category }}-summary
+          path: results/summary.json
+          if-no-files-found: ignore

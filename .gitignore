@@ -1,0 +1,4 @@
+.env
+results/*.json
+results/*.html
+node_modules/

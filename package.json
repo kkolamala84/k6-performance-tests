@@ -1,0 +1,14 @@
+{
+  "name": "k6-performance-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "k6 performance tests by category: smoke, load, spike, stress, soak, breakpoint",
+  "scripts": {
+    "smoke": "k6 run tests/smoke.js",
+    "load": "k6 run tests/load.js",
+    "spike": "k6 run tests/spike.js",
+    "stress": "k6 run tests/stress.js",
+    "soak": "k6 run tests/soak.js",
+    "breakpoint": "k6 run tests/breakpoint.js"
+  }
+}
